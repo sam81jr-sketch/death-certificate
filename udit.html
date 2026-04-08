@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Detailed Death Certificate Generator</title>
+
+<!-- PDF Libraries -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+body {
+    font-family: 'Times New Roman', serif;
+    text-align: center;
+}
+
+#formBox {
+    width: 500px;
+    margin: 30px auto;
+    padding: 20px;
+    box-shadow: 0 0 10px gray;
+    border-radius: 10px;
+}
+
+input, select {
+    width: 90%;
+    padding: 10px;
+    margin: 8px 0;
+}
+
+button {
+    padding: 12px;
+    margin-top: 15px;
+    cursor: pointer;
+}
+
+/* Certificate Design */
+#certificate {
+    display: none;
+    width: 800px;
+    margin: 30px auto;
+    padding: 40px;
+    border: 8px double black;
+    background: #fff;
+}
+
+#certificate h1 {
+    text-decoration: underline;
+}
+
+.row {
+    margin: 10px 0;
+    font-size: 18px;
+    text-align: left;
+}
+
+.signature {
+    margin-top: 50px;
+    display: flex;
+    justify-content: space-between;
+}
+</style>
+</head>
+
+<body>
+
+<div id="formBox">
+    <h2>Death Certificate Form</h2>
+
+    <input type="text" id="name" placeholder="Full Name">
+    <select id="gender">
+        <option value="">Select Gender</option>
+        <option>Male</option>
+        <option>Female</option>
+    </select>
+    <input type="date" id="dob">
+    <input type="date" id="dod">
+    <input type="text" id="place" placeholder="Place of Death">
+    <input type="text" id="reason" placeholder="Reason for Death">
+
+    <button onclick="generatePDF()">Download Certificate</button>
+</div>
+
+<!-- Certificate -->
+<div id="certificate">
+    <h1>Death Certificate</h1>
+
+    <div class="row">Certificate No: <b id="certNo"></b></div>
+    <div class="row">Full Name: <b id="c_name"></b></div>
+    <div class="row">Gender: <b id="c_gender"></b></div>
+    <div class="row">Date of Birth: <b id="c_dob"></b></div>
+    <div class="row">Date of Death: <b id="c_dod"></b></div>
+    <div class="row">Place of Death: <b id="c_place"></b></div>
+    <div class="row">Reason of death: <b id="c_reason"></b></div>
+
+
+    <div class="row">Issue Date: <b id="c_issue"></b></div>
+
+    <p style="margin-top:20px;">
+      "This is to formally certify that the death of the individual named herein has been duly recorded in the official register. The particulars stated above have been verified and entered in accordance with the applicable laws and regulations. This certificate is issued as an official record of death for all legal and administrative purposes."
+    </p>
+
+    <div class="signature">
+        <div>
+            ____________________<br>
+            Authority Signature
+        </div>
+        <div>
+            ____________________<br>
+            Official Seal
+        </div>
+    </div>
+</div>
+
+<script>
+async function generatePDF() {
+    let name = document.getElementById("name").value;
+    let gender = document.getElementById("gender").value;
+    let dob = document.getElementById("dob").value;
+    let dod = document.getElementById("dod").value;
+    let place = document.getElementById("place").value;
+    let reason = document.getElementById("reason").value;
+
+    if (!name || !gender || !dob || !dod || !place) {
+        alert("Please fill all fields");
+        return;
+    }
+
+    // Generate certificate number
+    let certNo = "DC-" + Math.floor(Math.random() * 1000000);
+
+    // Set values
+    document.getElementById("certNo").innerText = certNo;
+    document.getElementById("c_name").innerText = name;
+    document.getElementById("c_gender").innerText = gender;
+    document.getElementById("c_dob").innerText = dob;
+    document.getElementById("c_dod").innerText = dod;
+    document.getElementById("c_place").innerText = place;
+     document.getElementById("c_reason").innerText = reason;
+    document.getElementById("c_issue").innerText = new Date().toLocaleDateString();
+
+    let certificate = document.getElementById("certificate");
+    certificate.style.display = "block";
+
+    await new Promise(resolve => setTimeout(resolve, 500));
+
+    html2canvas(certificate).then(canvas => {
+        const imgData = canvas.toDataURL("image/png");
+
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF('landscape');
+
+        pdf.addImage(imgData, 'PNG', 10, 10, 270, 180);
+        pdf.save("death_certificate.pdf");
+    });
+}
+</script>
+
+</body>
+</html>
